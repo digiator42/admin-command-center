@@ -1,70 +1,49 @@
-use gritshield::prelude::*;
-use gritshield::protocol::request::HttpMethod;
-use gritshield::register_page;
+use gritton::http::response::HttpStatus;
+use gritton::prelude::*;
+use gritton::register_page;
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 
 use crate::models::system_users;
-use crate::security::crypto::{generate_hash, verify_password};
+use crate::security::crypto::verify_password;
 
-// Handle Authentication Attempt (POST /login)
 pub async fn post_handler(ctx: RequestContext) -> Response {
-    let db = match ctx.db {
-        Some(ref pool) => pool,
-        None => {
-            return Response::new(
-                500,
-                Sanitizer::trust("Database context pool missing".into()),
-            );
-        }
+    let Some(ref db) = ctx.db else {
+        return Response::new(
+            HttpStatus::InternalServerError.code(),
+            Sanitizer::trust("Database context pool missing"),
+        );
     };
 
-    let form_data = ctx.req.parse_form_body();
-    let username = form_data
+    let form = ctx.req.parse_form_body();
+    let username = form
         .fields
         .get("username")
+        .and_then(|v| v.first())
         .map(|s| s.as_str().trim())
         .unwrap_or("");
-    let password = form_data
+    let password = form
         .fields
         .get("password")
+        .and_then(|v| v.first())
         .map(|s| s.as_str().trim())
         .unwrap_or("");
 
-    // Look up user row matching input username
     if let Ok(Some(user)) = system_users::Entity::find()
         .filter(system_users::Column::Username.eq(username))
         .one(db.as_ref())
         .await
     {
-        // Crypto confirmation sequence matches hash validation
-        if verify_password(password.trim(), &user.password_hash.trim()) {
-            // Update the session in memory. Since it's thread-safe and tracked by GritShield's
-            // global SessionStore pool, this change is instantly live across all threads!
-            if let Some(ref session_arc) = ctx.session {
-                let mut session = session_arc.lock().unwrap();
-                session
-                    .data
-                    .insert("user_id".to_string(), user.id.to_string());
-                session
-                    .data
-                    .insert("role".to_string(), user.role.to_string()); // "Admin"
-
-                println!(
-                    "[SUCCESS] Session updated globally in store: {:?}",
-                    session.data
-                );
+        if verify_password(password, user.password_hash.trim()) {
+            if let Some(ref session) = ctx.session {
+                let mut session = session.lock().unwrap();
+                session.data.insert("user_id".into(), user.id.to_string());
+                session.data.insert("role".into(), user.role.to_string());
             }
-
-            // Direct clean browser redirect
-            return Response::redirect(303, "/dashboard");
+            return Response::redirect(HttpStatus::SeeOther.code(), "/dashboard");
         }
     }
 
-    // Identity authentication denial
-    return Response::redirect(
-        303,
-        "/auth/login?error=Unauthorized",
-    );
+    Response::redirect(HttpStatus::SeeOther.code(), "/auth/login?error=Unauthorized")
 }
 
 register_page!(HttpMethod::POST, post_handler);

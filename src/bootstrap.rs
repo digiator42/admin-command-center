@@ -1,4 +1,4 @@
-use gritshield::core::env::get_env;
+use gritton::core::env::get_env;
 use sea_orm::DatabaseConnection;
 use sqlx::migrate::Migrator;
 

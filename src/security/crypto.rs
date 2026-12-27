@@ -1,15 +1,10 @@
-use bcrypt::{hash, DEFAULT_COST, BcryptError};
+use bcrypt::{hash, BcryptError};
 
 pub fn verify_password(password: &str, hash: &str) -> bool {
     bcrypt::verify(password, hash).unwrap_or(false)
 }
 
-/// Generates a cryptographically secure, valid Bcrypt hash from a raw string.
-/// Uses a work factor cost of 12 for robust protection against brute-force attacks.
+/// Bcrypt hash with a cost of 12 (~100-300ms) to resist brute-force attacks.
 pub fn generate_hash(plain_text: &str) -> Result<String, BcryptError> {
-    // A cost of 12 takes roughly 100-300ms to calculate depending on hardware,
-    // which effectively neutralizes offline hardware acceleration (like GPUs).
-    let cost = 12; 
-    
-    hash(plain_text, cost)
+    hash(plain_text, 12)
 }

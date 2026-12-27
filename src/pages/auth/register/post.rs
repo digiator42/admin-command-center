@@ -1,54 +1,54 @@
-use gritshield::prelude::*;
-use gritshield::protocol::request::HttpMethod;
-use gritshield::register_page;
-use sea_orm::{ActiveModelTrait, EntityTrait, Set};
+use gritton::http::response::HttpStatus;
+use gritton::prelude::*;
+use gritton::register_page;
+use sea_orm::{ActiveModelTrait, Set};
 
 use crate::models::system_users;
 use crate::security::crypto::generate_hash;
 
-// Process submission parameters (POST /register)
-// Process submission parameters (POST /register)
 pub async fn post_handler(ctx: RequestContext) -> Response {
-    let db = match ctx.db {
-        Some(ref pool) => pool,
-        None => {
-            return Response::new(
-                500,
-                Sanitizer::trust("Database context pool missing".into()),
-            );
-        }
+    let Some(ref db) = ctx.db else {
+        return Response::new(
+            HttpStatus::InternalServerError.code(),
+            Sanitizer::trust("Database context pool missing"),
+        );
     };
 
-    let form_data = ctx.req.parse_form_body();
-
-    // Fix: Call .trim() immediately on your input parameters during registration
-    let username = form_data
+    let form = ctx.req.parse_form_body();
+    let username = form
         .fields
         .get("username")
+        .and_then(|v| v.first())
         .map(|s| s.as_str().trim())
         .unwrap_or("");
-    let password = form_data
+    let password = form
         .fields
         .get("password")
+        .and_then(|v| v.first())
         .map(|s| s.as_str().trim())
         .unwrap_or("");
-    let role = form_data
+    let role = form
         .fields
         .get("role")
+        .and_then(|v| v.first())
         .map(|s| s.as_str().trim())
         .unwrap_or("Auditor");
 
     if username.is_empty() || password.is_empty() {
         return Response::new(
-            400,
-            Sanitizer::trust("Missing required creation credentials".into()),
+            HttpStatus::BadRequest.code(),
+            Sanitizer::trust("Missing required creation credentials"),
         );
     }
 
-    // Now this hash is generated from a perfectly clean plain-text string!
     let hashed = match generate_hash(password) {
         Ok(h) => h,
-        Err(_) => return Response::new(500, Sanitizer::trust("Internal crypto fault".into())),
+        Err(_) => {
+            return Response::new(
+                HttpStatus::InternalServerError.code(),
+                Sanitizer::trust("Internal crypto fault"),
+            )
+        }
     };
 
     let new_user = system_users::ActiveModel {
@@ -60,21 +60,10 @@ pub async fn post_handler(ctx: RequestContext) -> Response {
     };
 
     match new_user.insert(db.as_ref()).await {
-        Ok(_) => {
-            let mut res = Response::new(303, Sanitizer::trust("Redirecting...".into()));
-            res.headers
-                .push(("Location".to_string(), "/login".to_string()));
-            res
-        }
+        Ok(_) => Response::redirect(HttpStatus::SeeOther.code(), "/login"),
         Err(err) => Response::new(
-            400,
-            Sanitizer::trust(
-                format!(
-                    "Account deployment rejected: User might already exist ({})",
-                    err
-                )
-                .as_str(),
-            ),
+            HttpStatus::BadRequest.code(),
+            Sanitizer::trust(&format!("Account deployment rejected: User might already exist ({err})")),
         ),
     }
 }

@@ -1,20 +1,15 @@
-use gritshield::prelude::*;
-use gritshield::protocol::request::HttpMethod;
-use gritshield::register_page;
+use gritton::http::response::HttpStatus;
+use gritton::prelude::*;
+use gritton::register_page;
+use gritton::render;
 use maud::html;
 
-// Render Login Form (GET /login)
 pub async fn get_handler(ctx: RequestContext) -> Response {
     if ctx.is_user_authenticated() {
-        // User is logged in, redirect them away from the login page
-        return Response::redirect(303, "/dashboard");
+        return Response::redirect(HttpStatus::SeeOther.code(), "/dashboard");
     }
 
     let error = ctx.get_query_param_decoded("error");
-
-    let csrf_token = ctx.get_session_data("csrf_token");
-    println!("[GET /login] CSRF Token for form: {:?}", csrf_token);
-
     let body = html! {
         div class="min-h-screen flex items-center justify-center bg-slate-950 px-4" {
             div class="max-w-md w-full bg-slate-900 border border-slate-800 p-8 rounded-xl space-y-6" {

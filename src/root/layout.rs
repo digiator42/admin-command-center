@@ -1,11 +1,9 @@
-use gritshield::prelude::RequestContext;
+use gritton::prelude::RequestContext;
 use maud::html;
 
-pub fn main_layout(title: &str, content: maud::Markup, ctx: &RequestContext) -> maud::Markup {
-    // Check if user is authenticated by inspecting the context session
+pub async fn main_layout(title: &str, content: maud::Markup, ctx: &RequestContext) -> maud::Markup {
     let is_authenticated = ctx.is_user_authenticated();
-    // Capture user profile parameters smoothly from current context
-    let current_role = ctx.get_user_role().unwrap_or("Guest".to_string());
+    let current_role = ctx.get_user_role().unwrap_or_else(|| "Guest".to_string());
 
     html! {
         (maud::DOCTYPE)
@@ -16,10 +14,9 @@ pub fn main_layout(title: &str, content: maud::Markup, ctx: &RequestContext) -> 
                 script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4" {}
             }
             body {
-                nav class="flex items-center justify-between mb-8 p-4 bg-slate-900 text-white font-bold tracking-wide uppercase" {                    // Left-aligned logo
-                    div class="brand font-bold text-lg" { "🛡️ Gritshield App" }
+                nav class="flex items-center justify-between mb-8 p-4 bg-slate-900 text-white font-bold tracking-wide uppercase" {
+                    div class="brand font-bold text-lg" { "🛡️ Gritton App" }
 
-                    // Centered navigation links
                     div class="flex-1 flex justify-center gap-6" {
                         a href="/" { "Home" }
                         a href="/dashboard" { "Dashboard" }
@@ -36,7 +33,6 @@ pub fn main_layout(title: &str, content: maud::Markup, ctx: &RequestContext) -> 
                         }
                     }
 
-                    // Right-aligned badge
                     div class="flex items-center gap-4" {
                         span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20" {
                             (current_role)
@@ -50,7 +46,7 @@ pub fn main_layout(title: &str, content: maud::Markup, ctx: &RequestContext) -> 
 
                 footer {
                     p class="text-xs font-bold underline" {
-                        "Crafted safely with Gritshield Web Engine"
+                        "Crafted safely with Gritton Web Engine"
                     }
                 }
             }

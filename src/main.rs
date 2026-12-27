@@ -1,8 +1,6 @@
-use gritshield::{
-    core::server::run_server,
-    prelude::*,
-    security::middleware::{AuthMiddleware, LoggerMiddleware},
-};
+use gritton::core::LogLevel;
+use gritton::middleware::AuthMiddleware;
+use gritton::prelude::*;
 
 use crate::workers::monitor;
 
@@ -34,40 +32,33 @@ mod workers;
 
 #[get("/static/:*path")]
 async fn static_assets(ctx: RequestContext) -> Response {
-    let path = ctx.params.get("*path").unwrap().as_str();
-
-    let full_fs_path = format!("static/{}", path);
-
-    Response::static_file(&full_fs_path)
+    let path = ctx.params.get("*path").map(|s| s.as_str()).unwrap_or("");
+    Response::static_file(&format!("static/{path}"))
 }
 
-#[tokio::main]
+#[launch]
 async fn main() {
     let shared_db = Arc::new(bootstrap::connect_and_migrate_db().await);
 
-    let monitor_db_pool = std::sync::Arc::clone(&shared_db);
+    let monitor_db_pool = Arc::clone(&shared_db);
     tokio::spawn(async move {
-        println!("[MONITOR] Launching upstream engine health worker thread cluster...");
         monitor::start_service_monitor_loop(monitor_db_pool).await;
     });
 
-    let public_paths = vec![
-        "/static/**".to_string(),
-        "/auth/**".to_string(),
-        "/dashboard".to_string(),
-        "/api/live-telemetry".to_string(),
-    ];
-
     let router = Router::new()
-        .add_middleware(LoggerMiddleware)
+        .mount_logger(LogLevel::Info)
         .add_middleware(AuthMiddleware::new_session(
-            public_paths,
+            vec![
+                "/static/**".to_string(),
+                "/auth/**".to_string(),
+                "/dashboard".to_string(),
+                "/api/live-telemetry".to_string(),
+            ],
             Some("/auth/login"),
         ))
-        .mound_db(shared_db)
+        .mount_db(shared_db)
         .mount_file_routes("src/pages")
         .expect("Failed to map file paths tree");
 
-    println!("[GRITSHIELD] Booting engine cluster...");
-    run_server("127.0.0.1", "8000", router).await;
+    Gritton::build().port("8000").router(router).launch();
 }

@@ -1,13 +1,12 @@
-use gritshield::prelude::*;
-use gritshield::protocol::request::HttpMethod;
-use gritshield::register_page;
+use gritton::http::response::HttpStatus;
+use gritton::prelude::*;
+use gritton::register_page;
+use gritton::render;
 use maud::html;
 
-// Render the HTML form (GET /register)
 pub async fn get_handler(ctx: RequestContext) -> Response {
     if ctx.is_user_authenticated() {
-        // User is logged in, redirect them away from the login page
-        return Response::redirect(303, "/dashboard");
+        return Response::redirect(HttpStatus::SeeOther.code(), "/dashboard");
     }
 
     let body = html! {
