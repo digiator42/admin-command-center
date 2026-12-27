@@ -24,8 +24,10 @@ target
 # Added by cargo
 
 /target
+/frontend/dist/
 /uploads
 *.db
 *.exe
 *.txt
 /.*
+!.dockerignore
