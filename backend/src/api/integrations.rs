@@ -31,7 +31,7 @@ async fn proxy(ctx: &RequestContext, connector: &str, method: Method, path: &str
             .to_string();
         req = req
             .header(reqwest::header::CONTENT_TYPE, content_type)
-            .body(ctx.raw_body.clone());
+            .body(ctx.raw_body.clone().into_bytes());
     }
 
     match req.send().await {

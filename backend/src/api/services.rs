@@ -61,7 +61,7 @@ pub async fn create(ctx: RequestContext) -> Response {
     };
 
     let body: Value = match ctx.json_body().await {
-        Some(v) => v,
+        Some(v) => v.into_value(),
         None => return Response::json_bad_request(&json!({ "error": "invalid_json" })),
     };
 
@@ -116,7 +116,7 @@ pub async fn update(ctx: RequestContext) -> Response {
     };
 
     let body: Value = match ctx.json_body().await {
-        Some(v) => v,
+        Some(v) => v.into_value(),
         None => return Response::json_bad_request(&json!({ "error": "invalid_json" })),
     };
 
