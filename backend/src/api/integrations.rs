@@ -26,6 +26,7 @@ async fn proxy(ctx: &RequestContext, connector: &str, method: Method, path: &str
     if !ctx.raw_body.is_empty() {
         let content_type = ctx
             .header("content-type")
+            .map(|v| v.as_str())
             .unwrap_or("application/json")
             .to_string();
         req = req
