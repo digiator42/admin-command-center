@@ -6,7 +6,7 @@ use sea_orm::{ActiveModelTrait, Set};
 use crate::models::system_users;
 use crate::security::crypto::generate_hash;
 
-pub async fn post_handler(ctx: RequestContext) -> Response {
+pub async fn post_handler(ctx: AppContext) -> Response {
     let Some(ref db) = ctx.db else {
         return Response::new(
             HttpStatus::InternalServerError.code(),

@@ -33,7 +33,7 @@ pub fn telemetry_snapshot(t: &SystemTelemetry, started_at: i64) -> Value {
 }
 
 /// `GET /api/v1/system/metrics` — point-in-time telemetry plus service counts.
-pub async fn metrics(ctx: RequestContext) -> Response {
+pub async fn metrics(ctx: AppContext) -> Response {
     let st = state::resolve();
     let mut value = telemetry_snapshot(&ctx.telemetry, st.started_at);
 
@@ -59,7 +59,7 @@ pub async fn metrics(ctx: RequestContext) -> Response {
 }
 
 /// `GET /api/v1/system/info` — build/connector metadata for the dashboard.
-pub async fn info(ctx: RequestContext) -> Response {
+pub async fn info(ctx: AppContext) -> Response {
     let st = state::resolve();
 
     let connectors: Vec<Value> = st
@@ -87,7 +87,7 @@ pub async fn info(ctx: RequestContext) -> Response {
 
 /// `GET /api/v1/system/stream` — Server-Sent Events telemetry tail. Emits a
 /// `metrics` frame every second, plus an immediate initial frame.
-pub async fn stream(ctx: RequestContext) -> Response {
+pub async fn stream(ctx: AppContext) -> Response {
     let st = state::resolve();
 
     let mut sse = SseStream::new();

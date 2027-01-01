@@ -7,7 +7,7 @@ use crate::api::{auth, integrations};
 
 /// `POST /api/v1/control/flush-counters` — zero the framework telemetry
 /// registers (Operator+).
-pub async fn flush_counters(ctx: RequestContext) -> Response {
+pub async fn flush_counters(ctx: AppContext) -> Response {
     if let Some(res) = auth::require_role(&ctx, "Operator") {
         return res;
     }
@@ -29,7 +29,7 @@ pub async fn flush_counters(ctx: RequestContext) -> Response {
 
 /// `POST /api/v1/control/emergency-shutdown` — terminate the process shortly
 /// after the response is flushed (Admin).
-pub async fn emergency_shutdown(ctx: RequestContext) -> Response {
+pub async fn emergency_shutdown(ctx: AppContext) -> Response {
     if let Some(res) = auth::require_role(&ctx, "Admin") {
         return res;
     }
@@ -48,7 +48,7 @@ pub async fn emergency_shutdown(ctx: RequestContext) -> Response {
 
 /// `POST /api/v1/control/block-ip` — convenience proxy that pushes a firewall
 /// rule into LuxShield (Operator+).
-pub async fn block_ip(ctx: RequestContext) -> Response {
+pub async fn block_ip(ctx: AppContext) -> Response {
     if let Some(res) = auth::require_role(&ctx, "Operator") {
         return res;
     }
@@ -57,7 +57,7 @@ pub async fn block_ip(ctx: RequestContext) -> Response {
 
 /// `POST /api/v1/control/unblock-ip` — remove a LuxShield firewall rule
 /// (Operator+).
-pub async fn unblock_ip(ctx: RequestContext) -> Response {
+pub async fn unblock_ip(ctx: AppContext) -> Response {
     if let Some(res) = auth::require_role(&ctx, "Operator") {
         return res;
     }

@@ -6,7 +6,7 @@ use crate::api::{auth, internal_error};
 use crate::models::system_users;
 use crate::security::crypto;
 
-fn db(ctx: &RequestContext) -> Option<&sea_orm::DatabaseConnection> {
+fn db(ctx: &AppContext) -> Option<&sea_orm::DatabaseConnection> {
     ctx.db.as_ref().map(|d| d.as_ref())
 }
 
@@ -15,7 +15,7 @@ fn valid_role(role: &str) -> bool {
 }
 
 /// `GET /api/v1/users` — list operator accounts (Admin).
-pub async fn list(ctx: RequestContext) -> Response {
+pub async fn list(ctx: AppContext) -> Response {
     if let Some(res) = auth::require_role(&ctx, "Admin") {
         return res;
     }
@@ -37,7 +37,7 @@ pub async fn list(ctx: RequestContext) -> Response {
 }
 
 /// `POST /api/v1/users` — create an operator account (Admin).
-pub async fn create(ctx: RequestContext) -> Response {
+pub async fn create(ctx: AppContext) -> Response {
     if let Some(res) = auth::require_role(&ctx, "Admin") {
         return res;
     }
@@ -93,7 +93,7 @@ pub async fn create(ctx: RequestContext) -> Response {
 }
 
 /// `PUT /api/v1/users/:id` — change an account's role and/or password (Admin).
-pub async fn update(ctx: RequestContext) -> Response {
+pub async fn update(ctx: AppContext) -> Response {
     if let Some(res) = auth::require_role(&ctx, "Admin") {
         return res;
     }
@@ -152,7 +152,7 @@ pub async fn update(ctx: RequestContext) -> Response {
 }
 
 /// `DELETE /api/v1/users/:id` — remove an operator account (Admin).
-pub async fn delete(ctx: RequestContext) -> Response {
+pub async fn delete(ctx: AppContext) -> Response {
     if let Some(res) = auth::require_role(&ctx, "Admin") {
         return res;
     }

@@ -8,7 +8,7 @@ use crate::state;
 
 /// Generic reverse-proxy helper: forwards a request to a configured connector
 /// and relays the upstream status + JSON body back to the caller.
-async fn proxy(ctx: &RequestContext, connector: &str, method: Method, path: &str) -> Response {
+async fn proxy(ctx: &AppContext, connector: &str, method: Method, path: &str) -> Response {
     let st = state::resolve();
 
     let Some(conn) = st.connector(connector) else {
@@ -53,7 +53,7 @@ async fn proxy(ctx: &RequestContext, connector: &str, method: Method, path: &str
 }
 
 /// `GET /api/v1/integrations` — probe every downstream product's `/health`.
-pub async fn list(_ctx: RequestContext) -> Response {
+pub async fn list(_ctx: AppContext) -> Response {
     let st = state::resolve();
     let mut items: Vec<Value> = Vec::with_capacity(st.connectors.len());
 
@@ -89,27 +89,27 @@ pub async fn list(_ctx: RequestContext) -> Response {
 }
 
 /// `GET /api/v1/luxshield/health`
-pub async fn luxshield_health(ctx: RequestContext) -> Response {
+pub async fn luxshield_health(ctx: AppContext) -> Response {
     proxy(&ctx, "luxshield", Method::GET, "/health").await
 }
 
 /// `GET /api/v1/luxshield/stats`
-pub async fn luxshield_stats(ctx: RequestContext) -> Response {
+pub async fn luxshield_stats(ctx: AppContext) -> Response {
     proxy(&ctx, "luxshield", Method::GET, "/api/v1/network/stats").await
 }
 
 /// `GET /api/v1/luxshield/firewall/rules`
-pub async fn luxshield_rules(ctx: RequestContext) -> Response {
+pub async fn luxshield_rules(ctx: AppContext) -> Response {
     proxy(&ctx, "luxshield", Method::GET, "/api/v1/firewall/rules").await
 }
 
 /// `POST /api/v1/luxshield/firewall/rules`
-pub async fn luxshield_add_rule(ctx: RequestContext) -> Response {
+pub async fn luxshield_add_rule(ctx: AppContext) -> Response {
     proxy(&ctx, "luxshield", Method::POST, "/api/v1/firewall/rules").await
 }
 
 /// `DELETE /api/v1/luxshield/firewall/rules?ip=...`
-pub async fn luxshield_remove_rule(ctx: RequestContext) -> Response {
+pub async fn luxshield_remove_rule(ctx: AppContext) -> Response {
     let Some(ip) = ctx.query_param("ip").map(|s| s.to_string()) else {
         return Response::json_bad_request(&json!({ "error": "missing_ip" }));
     };
@@ -121,16 +121,16 @@ pub async fn luxshield_remove_rule(ctx: RequestContext) -> Response {
 }
 
 /// `GET /api/v1/cyberflow/health`
-pub async fn cyberflow_health(ctx: RequestContext) -> Response {
+pub async fn cyberflow_health(ctx: AppContext) -> Response {
     proxy(&ctx, "cyberflow", Method::GET, "/health").await
 }
 
 /// `POST /api/v1/cyberflow/logs`
-pub async fn cyberflow_logs(ctx: RequestContext) -> Response {
+pub async fn cyberflow_logs(ctx: AppContext) -> Response {
     proxy(&ctx, "cyberflow", Method::POST, "/api/v1/logs").await
 }
 
 /// `POST /api/v1/cyberflow/threats`
-pub async fn cyberflow_threats(ctx: RequestContext) -> Response {
+pub async fn cyberflow_threats(ctx: AppContext) -> Response {
     proxy(&ctx, "cyberflow", Method::POST, "/api/v1/threats").await
 }

@@ -4,7 +4,7 @@ use serde_json::json;
 use std::sync::atomic::Ordering;
 
 #[post("/api/admin/flush-counters", role = "Operator")]
-pub async fn flush_counters_handler(ctx: RequestContext) -> Response {
+pub async fn flush_counters_handler(ctx: AppContext) -> Response {
     ctx.telemetry.active_connections.store(0, Ordering::SeqCst);
     ctx.telemetry.total_blocked_ips.store(0, Ordering::SeqCst);
     ctx.telemetry
@@ -21,7 +21,7 @@ pub async fn flush_counters_handler(ctx: RequestContext) -> Response {
 }
 
 #[post("/api/admin/emergency-shutdown", role = "Admin")]
-pub async fn emergency_shutdown_handler(_: RequestContext) -> Response {
+pub async fn emergency_shutdown_handler(_: AppContext) -> Response {
     tokio::spawn(async {
         tokio::time::sleep(std::time::Duration::from_millis(500)).await;
         std::process::exit(0);

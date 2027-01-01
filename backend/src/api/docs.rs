@@ -7,13 +7,13 @@ use serde_json::{json, Value};
 use crate::api::{auth, internal_error};
 use crate::models::platform_docs;
 
-fn db(ctx: &RequestContext) -> Option<&sea_orm::DatabaseConnection> {
+fn db(ctx: &AppContext) -> Option<&sea_orm::DatabaseConnection> {
     ctx.db.as_ref().map(|d| d.as_ref())
 }
 
 /// `GET /api/v1/docs` — list documents (metadata only). Pass `?slug=` to fetch
 /// a single document, markdown body included.
-pub async fn list(ctx: RequestContext) -> Response {
+pub async fn list(ctx: AppContext) -> Response {
     let Some(db) = db(&ctx) else {
         return internal_error("db_unavailable");
     };
@@ -55,7 +55,7 @@ pub async fn list(ctx: RequestContext) -> Response {
 
 /// `POST /api/v1/docs` — create or upsert a document (Operator+).
 /// Body: `{ "slug": "...", "title": "...", "markdown_body": "..." }`.
-pub async fn create(ctx: RequestContext) -> Response {
+pub async fn create(ctx: AppContext) -> Response {
     if let Some(res) = auth::require_role(&ctx, "Operator") {
         return res;
     }
@@ -104,7 +104,7 @@ pub async fn create(ctx: RequestContext) -> Response {
 }
 
 /// `PUT /api/v1/docs` — update a document by `slug` (Operator+).
-pub async fn update(ctx: RequestContext) -> Response {
+pub async fn update(ctx: AppContext) -> Response {
     if let Some(res) = auth::require_role(&ctx, "Operator") {
         return res;
     }
@@ -147,7 +147,7 @@ pub async fn update(ctx: RequestContext) -> Response {
 }
 
 /// `DELETE /api/v1/docs?slug=...` — remove a document (Admin).
-pub async fn delete(ctx: RequestContext) -> Response {
+pub async fn delete(ctx: AppContext) -> Response {
     if let Some(res) = auth::require_role(&ctx, "Admin") {
         return res;
     }

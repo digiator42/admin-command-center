@@ -7,7 +7,7 @@ use std::sync::atomic::Ordering;
 
 use crate::models::monitored_services;
 
-pub async fn handler(ctx: RequestContext) -> Response {
+pub async fn handler(ctx: AppContext) -> Response {
     let active = ctx.telemetry.active_connections.load(Ordering::SeqCst);
     let blocked = ctx.telemetry.total_blocked_ips.load(Ordering::SeqCst);
     let throttled = ctx.telemetry.total_rate_limited_reqs.load(Ordering::SeqCst);

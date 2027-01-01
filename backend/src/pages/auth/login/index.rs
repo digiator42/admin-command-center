@@ -4,7 +4,7 @@ use gritton::register_page;
 use gritton::render;
 use maud::html;
 
-pub async fn get_handler(ctx: RequestContext) -> Response {
+pub async fn get_handler(ctx: AppContext) -> Response {
     if ctx.is_user_authenticated() {
         return Response::redirect(HttpStatus::SeeOther.code(), "/dashboard");
     }

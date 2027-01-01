@@ -27,7 +27,7 @@ pub fn user_view(u: &system_users::Model) -> Value {
 }
 
 /// Serialize the currently verified JWT claims (or `null` when anonymous).
-pub fn claims_view(ctx: &RequestContext) -> Value {
+pub fn claims_view(ctx: &AppContext) -> Value {
     match &ctx.claims {
         Some(c) => json!({ "sub": c.sub, "role": c.role, "exp": c.exp }),
         None => Value::Null,
@@ -36,7 +36,7 @@ pub fn claims_view(ctx: &RequestContext) -> Value {
 
 /// Guard a handler behind the fixed Admin > Operator > Auditor hierarchy.
 /// Returns `Some(forbidden_response)` when the caller lacks the role.
-pub fn require_role(ctx: &RequestContext, required: &str) -> Option<Response> {
+pub fn require_role(ctx: &AppContext, required: &str) -> Option<Response> {
     if ctx.has_fixed_role(required) {
         return None;
     }
@@ -51,7 +51,7 @@ pub fn require_role(ctx: &RequestContext, required: &str) -> Option<Response> {
 /// `POST /api/v1/auth/login` — verify credentials and mint a signed JWT.
 ///
 /// Body: `{ "username": "...", "password": "..." }`
-pub async fn login(ctx: RequestContext) -> Response {
+pub async fn login(ctx: AppContext) -> Response {
     let Some(db) = ctx.db.as_ref().map(|d| d.as_ref()) else {
         return internal_error("database unavailable");
     };
@@ -112,7 +112,7 @@ pub async fn login(ctx: RequestContext) -> Response {
 
 /// `POST /api/v1/auth/logout` — stateless JWT, so the client simply drops the
 /// token. Answer 200 so UIs can treat it uniformly.
-pub async fn logout(_ctx: RequestContext) -> Response {
+pub async fn logout(_ctx: AppContext) -> Response {
     Response::json_ok(&json!({
         "status": "ok",
         "detail": "stateless JWT: discard the access token client-side"
@@ -120,7 +120,7 @@ pub async fn logout(_ctx: RequestContext) -> Response {
 }
 
 /// `GET /api/v1/auth/me` — echo the authenticated user and decoded claims.
-pub async fn me(ctx: RequestContext) -> Response {
+pub async fn me(ctx: AppContext) -> Response {
     let Some(db) = ctx.db.as_ref().map(|d| d.as_ref()) else {
         return internal_error("db_unavailable");
     };

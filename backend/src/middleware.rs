@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use gritton::http::response::Response;
 use gritton::middleware::{Middleware, MiddlewareResult};
-use gritton::prelude::RequestContext;
+use gritton::prelude::AppContext;
 
 /// Attaches hardening headers to every response and exposes the request
 /// duration, mirroring the sibling CyberFlow/LuxShield backends.
@@ -21,11 +21,11 @@ impl Default for SecurityHeaders {
 
 #[async_trait]
 impl Middleware for SecurityHeaders {
-    async fn on_request(&self, _ctx: &mut RequestContext) -> MiddlewareResult {
+    async fn on_request(&self, _ctx: &mut AppContext) -> MiddlewareResult {
         MiddlewareResult::Next(None)
     }
 
-    async fn on_response(&self, ctx: &RequestContext, res: &mut Response) {
+    async fn on_response(&self, ctx: &AppContext, res: &mut Response) {
         push_header(res, "X-Content-Type-Options", "nosniff");
         push_header(res, "X-Frame-Options", "DENY");
         push_header(res, "Referrer-Policy", "no-referrer");

@@ -4,7 +4,7 @@ use serde_json::json;
 use crate::state;
 
 /// `GET /health` — public liveness probe with a database reachability check.
-pub async fn health(ctx: RequestContext) -> Response {
+pub async fn health(ctx: AppContext) -> Response {
     let st = state::resolve();
 
     let db_ok = match ctx.db.as_ref() {

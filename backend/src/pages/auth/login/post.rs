@@ -6,7 +6,7 @@ use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 use crate::models::system_users;
 use crate::security::crypto::verify_password;
 
-pub async fn post_handler(ctx: RequestContext) -> Response {
+pub async fn post_handler(ctx: AppContext) -> Response {
     let Some(ref db) = ctx.db else {
         return Response::new(
             HttpStatus::InternalServerError.code(),

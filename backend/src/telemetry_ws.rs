@@ -2,7 +2,7 @@ use gritton::deps::serde::Serialize;
 use gritton::deps::tokio::net::TcpStream;
 use gritton::deps::tokio_tungstenite::tungstenite::Message;
 use gritton::deps::tokio_tungstenite::WebSocketStream;
-use gritton::routing::RequestContext;
+use gritton::routing::AppContext;
 
 use futures_util::sink::SinkExt;
 use std::sync::atomic::Ordering;
@@ -18,7 +18,7 @@ struct LiveMetricsPayload {
 
 pub async fn telemetry_stream_handler(
     mut ws_stream: WebSocketStream<TcpStream>,
-    ctx: RequestContext,
+    ctx: AppContext,
 ) {
     let started = ctx.start_time;
     loop {

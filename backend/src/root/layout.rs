@@ -1,7 +1,7 @@
-use gritton::prelude::RequestContext;
+use gritton::prelude::AppContext;
 use maud::html;
 
-pub async fn main_layout(title: &str, content: maud::Markup, ctx: &RequestContext) -> maud::Markup {
+pub async fn main_layout(title: &str, content: maud::Markup, ctx: &AppContext) -> maud::Markup {
     let is_authenticated = ctx.is_user_authenticated();
     let current_role = ctx.get_user_role().unwrap_or_else(|| "Guest".to_string());
 

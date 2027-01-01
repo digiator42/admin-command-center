@@ -8,18 +8,18 @@ use serde_json::{json, Value};
 use crate::api::{auth, internal_error};
 use crate::models::{monitored_services, service_heartbeats};
 
-fn db(ctx: &RequestContext) -> Option<&sea_orm::DatabaseConnection> {
+fn db(ctx: &AppContext) -> Option<&sea_orm::DatabaseConnection> {
     ctx.db.as_ref().map(|d| d.as_ref())
 }
 
-fn parse_id(ctx: &RequestContext) -> Result<i32, Response> {
+fn parse_id(ctx: &AppContext) -> Result<i32, Response> {
     ctx.param("id")
         .and_then(|v| v.parse::<i32>().ok())
         .ok_or_else(|| Response::json_bad_request(&json!({ "error": "invalid_id" })))
 }
 
 /// `GET /api/v1/services` — list every monitored backend.
-pub async fn list(ctx: RequestContext) -> Response {
+pub async fn list(ctx: AppContext) -> Response {
     let Some(db) = db(&ctx) else {
         return internal_error("db_unavailable");
     };
@@ -35,7 +35,7 @@ pub async fn list(ctx: RequestContext) -> Response {
 }
 
 /// `GET /api/v1/services/:id` — fetch one monitored backend.
-pub async fn get(ctx: RequestContext) -> Response {
+pub async fn get(ctx: AppContext) -> Response {
     let Some(db) = db(&ctx) else {
         return internal_error("db_unavailable");
     };
@@ -52,7 +52,7 @@ pub async fn get(ctx: RequestContext) -> Response {
 }
 
 /// `POST /api/v1/services` — register a new backend to probe (Operator+).
-pub async fn create(ctx: RequestContext) -> Response {
+pub async fn create(ctx: AppContext) -> Response {
     if let Some(res) = auth::require_role(&ctx, "Operator") {
         return res;
     }
@@ -103,7 +103,7 @@ pub async fn create(ctx: RequestContext) -> Response {
 }
 
 /// `PUT /api/v1/services/:id` — update a monitored backend (Operator+).
-pub async fn update(ctx: RequestContext) -> Response {
+pub async fn update(ctx: AppContext) -> Response {
     if let Some(res) = auth::require_role(&ctx, "Operator") {
         return res;
     }
@@ -147,7 +147,7 @@ pub async fn update(ctx: RequestContext) -> Response {
 }
 
 /// `DELETE /api/v1/services/:id` — remove a monitored backend (Admin).
-pub async fn delete(ctx: RequestContext) -> Response {
+pub async fn delete(ctx: AppContext) -> Response {
     if let Some(res) = auth::require_role(&ctx, "Admin") {
         return res;
     }
@@ -166,7 +166,7 @@ pub async fn delete(ctx: RequestContext) -> Response {
 }
 
 /// `GET /api/v1/services/:id/heartbeats` — recent probe history for one backend.
-pub async fn heartbeats(ctx: RequestContext) -> Response {
+pub async fn heartbeats(ctx: AppContext) -> Response {
     let Some(db) = db(&ctx) else {
         return internal_error("db_unavailable");
     };
@@ -193,7 +193,7 @@ pub async fn heartbeats(ctx: RequestContext) -> Response {
 }
 
 /// `GET /api/v1/heartbeats` — the newest probes across every backend.
-pub async fn recent_heartbeats(ctx: RequestContext) -> Response {
+pub async fn recent_heartbeats(ctx: AppContext) -> Response {
     let Some(db) = db(&ctx) else {
         return internal_error("db_unavailable");
     };
