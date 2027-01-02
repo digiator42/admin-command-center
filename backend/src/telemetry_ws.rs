@@ -1,7 +1,7 @@
 use gritton::deps::serde::Serialize;
-use gritton::deps::tokio::net::TcpStream;
 use gritton::deps::tokio_tungstenite::tungstenite::Message;
 use gritton::deps::tokio_tungstenite::WebSocketStream;
+use gritton::routing::websocket::WsStream;
 use gritton::routing::AppContext;
 
 use futures_util::sink::SinkExt;
@@ -17,7 +17,7 @@ struct LiveMetricsPayload {
 }
 
 pub async fn telemetry_stream_handler(
-    mut ws_stream: WebSocketStream<TcpStream>,
+    mut ws_stream: WebSocketStream<WsStream>,
     ctx: AppContext,
 ) {
     let started = ctx.start_time;
